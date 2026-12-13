@@ -1,0 +1,53 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(py core/run.py *)",
+      "Bash(git status*)",
+      "Bash(git log*)",
+      "Bash(git diff*)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "PowerShell(Get-*)",
+      "PowerShell(Stop-Process -Id *)"
+    ],
+    "ask": [
+      "Bash(rm *)",
+      "Bash(mv *)",
+      "Bash(git clean*)",
+      "Bash(git checkout -- *)",
+      "Bash(git restore*)",
+      "Bash(git pull*)",
+      "Bash(git merge*)",
+      "Bash(taskkill*)",
+      "PowerShell(Remove-Item*)",
+      "PowerShell(Move-Item*)",
+      "PowerShell(Rename-Item*)",
+      "PowerShell(git clean*)",
+      "PowerShell(git checkout -- *)",
+      "PowerShell(git restore*)",
+      "PowerShell(git pull*)",
+      "PowerShell(git merge*)",
+      "PowerShell(taskkill*)"
+    ],
+    "deny": [
+      "Read(./secrets.json)",
+      "Read(./.env)",
+      "Bash(*secrets.json*)",
+      "PowerShell(*secrets.json*)",
+      "Bash(git push *--force*)",
+      "Bash(git push -f*)",
+      "Bash(git push * -f*)",
+      "Bash(git reset *--hard*)",
+      "PowerShell(git push *--force*)",
+      "PowerShell(git push -f*)",
+      "PowerShell(git push * -f*)",
+      "PowerShell(git reset *--hard*)",
+      "Bash(pkill*)",
+      "Bash(killall*)",
+      "Bash(taskkill*/IM*)",
+      "PowerShell(taskkill*/IM*)",
+      "PowerShell(Stop-Process -Name*)",
+      "PowerShell(Stop-Process -ProcessName*)"
+    ]
+  }
+}

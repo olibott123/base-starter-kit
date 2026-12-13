@@ -1,0 +1,8 @@
+# Your data and secrets never go in Git
+data/
+private/
+secrets.json
+*.sqlite
+*.sqlite-*
+.env
+__pycache__/
