@@ -2,6 +2,7 @@
 import datetime as dt
 import json
 import os
+from pathlib import Path
 import shutil
 import sqlite3
 
@@ -26,12 +27,11 @@ MIGRATIONS = [
     CREATE INDEX runs_state ON runs (state, started);
     CREATE INDEX notes_open ON notes (state, due_at);
     """,
+    (Path(ROOT)/"core"/"migrations"/"2.sql").read_text(encoding="utf8"),
 ]
-
 
 def now() -> str:
     return dt.datetime.now().isoformat(timespec="seconds")
-
 
 def connect() -> sqlite3.Connection:
     os.makedirs(DATA, exist_ok=True)
@@ -42,9 +42,10 @@ def connect() -> sqlite3.Connection:
     migrate(con)
     return con
 
-
 def migrate(con: sqlite3.Connection) -> None:
     v = con.execute("PRAGMA user_version").fetchone()[0]
+    if v > len(MIGRATIONS):
+        raise RuntimeError("This database needs a newer kit")
     if 0 < v < len(MIGRATIONS):  # there is data to lose: copy it first
         con.execute("VACUUM INTO ?", (os.path.join(DATA, f"before-migration-{v + 1}.sqlite"),))
     for i in range(v, len(MIGRATIONS)):  # each migration and its version bump land together or not at all
@@ -54,7 +55,6 @@ def migrate(con: sqlite3.Connection) -> None:
             if con.in_transaction:
                 con.execute("ROLLBACK")
             raise
-
 
 def backup() -> str:
     """A dated copy of the database and data/files in BACKUPS; the newest KEEP are kept."""
@@ -74,7 +74,6 @@ def backup() -> str:
     for old in days[:-KEEP]:
         shutil.rmtree(os.path.join(BACKUPS, old))
     return dest
-
 
 def secret(name: str, required: bool = True) -> str:
     """A value from secrets.json (gitignored), "" if unset. Never print, log or put in an error what this returns."""

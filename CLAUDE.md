@@ -7,6 +7,14 @@ small: that is the whole point.
 
 @HARD_LINES.md
 
+## Choose a starting point
+Ask which features the owner wants. For a fresh installation, read the setup skill first. Use the project
+.venv Python when present. Offer the job interview in .claude/skills/profile/SKILL.md and the application
+workflow in .claude/skills/jobs/SKILL.md independently of scheduling. A LinkedIn review can run alone.
+When job hunting, use the owner-approved files under data/files/jobs. Keep personal information in data/
+or CLAUDE.local.md. Do not create sample jobs or make account changes, send messages or submit applications
+as part of setup. A saved draft is not proof of delivery.
+
 ## Who I am
 {{One or two lines: what you do, where you are, your time zone, what you're in the middle of.}}
 {{The dates that matter right now, e.g. "Report due Fri 14:00; moving house 3 Feb". The real source beats any list:

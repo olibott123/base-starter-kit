@@ -21,8 +21,9 @@ TIMED = {"morning": [("core", "backup"), ("notes", "today")],
          "weekly": [("mail", "clean")]}
 LIMITS = {"CLAUDE.md": 100, "HARD_LINES.md": 20, "core": 300, "section": 300, "SKILL.md": 80}
 
-
 def section(name: str):
+    if not name.isidentifier() or name.startswith("_"):
+        return None
     path = os.path.join(SKILLS, name, f"{name}.py")
     if not os.path.exists(path):
         return None
@@ -31,17 +32,16 @@ def section(name: str):
     spec.loader.exec_module(mod)
     return mod
 
-
 def call(sec: str, action: str, args: list) -> object:
     if sec == "core":
         return {"backup": db.backup, "stop": stop}[action](*args)
     if sec == "timed":
         return steps(action)
     mod = section(sec)
-    if mod is None or not hasattr(mod, action):
+    fn = getattr(mod,action,None)
+    if action.startswith("_") or not callable(fn) or getattr(fn,"__module__",None)!=sec:
         raise SystemExit(f"error: no action '{action}' in section '{sec}'")
-    return getattr(mod, action)(*args)
-
+    return fn(*args)
 
 def run(sec: str, action: str, args: list, timed: bool = False) -> object:
     con = db.connect()
@@ -67,14 +67,12 @@ def run(sec: str, action: str, args: list, timed: bool = False) -> object:
     end("ok", "" if out is None else str(out))
     return out
 
-
 def alive(row) -> bool:
     """True only if the recorded PID is still the same process (PIDs get reused)."""
     try:
         return abs(psutil.Process(row["pid"]).create_time() - row["pid_born"]) < 1
     except (psutil.NoSuchProcess, TypeError):
         return False
-
 
 def running(con) -> list:
     rows = con.execute("SELECT * FROM runs WHERE state='running'").fetchall()
@@ -84,14 +82,12 @@ def running(con) -> list:
                         (db.now(), r["id"]))
     return [r for r in rows if alive(r) and r["pid"] != os.getpid()]
 
-
 def timed(name: str) -> None:
     con = db.connect()
     if any(r["section"] == "timed" for r in running(con)):
         return  # never two at once
     con.execute("DELETE FROM runs WHERE started < ?", ((dt.datetime.now() - dt.timedelta(days=90)).isoformat(),))
     run("timed", name, [], timed=True)
-
 
 def steps(name: str) -> str:
     done = []
@@ -104,7 +100,6 @@ def steps(name: str) -> str:
                 done.append(f"{sec} {action} FAILED")  # its own row says why; the next step still runs
     return ", ".join(done) or "nothing built yet"
 
-
 def stop() -> str:
     con = db.connect()
     gone = []
@@ -114,11 +109,9 @@ def stop() -> str:
         gone.append(f"{r['section']} {r['action']} (pid {r['pid']})")
     return "stopped: " + ", ".join(gone) if gone else "nothing running"
 
-
 def lines(path: str) -> int:
     with open(path, encoding="utf-8") as f:
         return sum(1 for _ in f)
-
 
 def sizes() -> list:
     out = [(f, lines(os.path.join(db.ROOT, f)), LIMITS[f]) for f in ("CLAUDE.md", "HARD_LINES.md")]
@@ -131,7 +124,6 @@ def sizes() -> list:
                 out.append((f"{name}/{f}", lines(p), LIMITS[lim]))
     return out
 
-
 def status() -> str:
     con = db.connect()
     out = ["Running: " + (", ".join(f"{r['section']} {r['action']} since {r['started'][11:16]}"
@@ -141,12 +133,14 @@ def status() -> str:
     out += [f"Failed {r['started'][5:16]}: {r['section']} {r['action']}: {r['detail']}" for r in bad]
     for n in con.execute("SELECT * FROM notes WHERE state='open' ORDER BY due_at IS NULL, due_at").fetchall():
         out.append(f"Waiting ({n['id']}): {n['text']}" + (f" (due {n['due_at'][:16]})" if n["due_at"] else ""))
+    if (total := con.execute("SELECT count(*) FROM jobs").fetchone()[0]):
+        applied = con.execute("SELECT count(*) FROM jobs WHERE applied_at IS NOT NULL").fetchone()[0]
+        out.append(f"Jobs tracked: {total} | applications confirmed: {applied}")
     unsure = con.execute("SELECT count(*) FROM sends WHERE state='unsure'").fetchone()[0]
     out += [f"Unsure sends to check: {unsure}"] if unsure else []
     over = [f"{n} {c}/{lim}" for n, c, lim in sizes() if c > lim]
     out.append("Sizes: " + ("OVER: " + ", ".join(over) if over else "all within limits"))
     return "\n".join(out)
-
 
 if __name__ == "__main__":
     a = sys.argv[1:] or ["status"]

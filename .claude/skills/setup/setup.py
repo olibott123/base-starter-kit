@@ -44,6 +44,8 @@ def check() -> str:
     rows = [f"Python {v.major}.{v.minor}: " + ("ok" if v >= (3, 11) else "too old, 3.11 or newer needed"),
             "psutil: " + ("ok" if importlib.util.find_spec("psutil") else "missing (pip install -r requirements.txt)"),
             "database: ok (" + str(db.connect().execute("PRAGMA user_version").fetchone()[0]) + " migrations)"]
+    for package, module in (("python-docx", "docx"), ("PyMuPDF", "pymupdf")):
+        rows.append(package + (": ok" if importlib.util.find_spec(module) else ": missing (install requirements.txt)"))
     for tool, why in (("winget", "installs the rest"), ("git", "optional: updates and history"),
                       ("uv", "optional: needed for Windows-MCP")):
         rows.append(f"{tool}: " + ("ok" if shutil.which(tool) else f"not found ({why})"))

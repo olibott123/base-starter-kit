@@ -7,3 +7,8 @@ secrets.json
 .env
 __pycache__/
 .mcp.json
+.venv/
+.claude/settings.local.json
+CLAUDE.local.md
+*.docx
+*.pdf

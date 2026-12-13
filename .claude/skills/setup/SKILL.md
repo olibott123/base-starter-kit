@@ -10,6 +10,11 @@ what it does and why (no jargon: "Python runs the little programs that remind yo
 install** and wait for a yes; installs mean accepting the publisher's terms, which is their call. Never ask them to
 type commands. Use the PowerShell tool if Bash isn't there.
 
+First ask whether they want the organiser, Jobs, a LinkedIn review, or a combination.
+Keep all personal answers out of tracked files. If a verified .venv exists, use its Python for every command.
+If the Windows launcher fails, check python --version and use it when compatible.
+For Jobs alone, skip Git and Windows extras. A working Python installation is enough.
+
 ## 1. What's here
 - Run `winget --version`, `py --version` and `git --version`. Tell them in one line what is present and missing.
 - No winget: ask them to install "App Installer" from the Microsoft Store (open it with
@@ -29,10 +34,18 @@ Offer it with the reason: "Git lets you pull updates to this kit later and lets 
 and say no, that's fine.
 
 ## 4. The kit itself
-- `py -m pip install -r requirements.txt` (one small library that tracks running processes).
+- Offer Python 3.12 and a local environment with `py -3.12 -m venv .venv`. Use
+  `.venv\Scripts\python.exe` in place of py in all remaining commands, including instructions in other skills.
+- After approval, run `py -m pip install -r requirements.txt` for process tracking, Word and receipt support.
 - `py core/run.py status`: this creates the database in `data/`. It should end "Sizes: all within limits".
 - Check the folder isn't inside OneDrive, Dropbox or iCloud (the path says so). If it is, explain that sync breaks
   the database and offer to have them move the folder to their user folder, then reopen Claude Code there.
+
+## Choose the next step
+Run `py -m unittest discover -s tests` in the same environment. Explain any failures.
+For Jobs or LinkedIn follow .claude/skills/profile/SKILL.md. LinkedIn alone can start with the review.
+For a job search, begin the interview and ask about the first real role. Only start the organiser if requested.
+Skip steps 5–7 unless the user wants these extras. Never replace an existing schedule without checking it.
 
 ## 5. Timed runs
 Explain: "Three small jobs run by themselves: a morning summary, a check every 30 minutes for reminders, and a
@@ -55,5 +68,4 @@ check Windows Settings > System > Notifications is on and Do Not Disturb is off,
 
 ## 8. Finish
 - `py core/run.py setup check`: show them the result in plain words.
-- Then suggest the next step: "Now let me interview you so I know what to help with" (NEEDS.md, then DESIGN.md,
-  HARD_LINES.md and CLAUDE.md, as the README describes).
+- Offer the selected interview. Use CLAUDE.local.md or data/files for private answers.

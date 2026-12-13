@@ -83,3 +83,9 @@ each does its own job and stands alone; one job cut into numbered files to fit i
 Before you say OK, give a fresh model that has never seen your old setup only NEEDS.md and this draft, and ask what
 is wrong with it. Write down what changed and where you disagreed, and why.
 {{What the reviews changed, and what you kept against them.}}
+
+## Job search
+Migration 2 adds one row per role in jobs. The URL identifies the vacancy. Status and evidence distinguish a
+shortlist entry, prepared documents and a confirmed submission. The profile skill owns private preferences and
+reviewed evidence in data/files/jobs, with one folder per role. The LinkedIn review uses the same facts and voice.
+Nothing in these sections runs on a timer or sends an application.
