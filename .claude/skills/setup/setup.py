@@ -31,8 +31,8 @@ foreach ($n in $t.Keys) {
   $a = New-ScheduledTaskAction -Execute $env:B_EXE -Argument "`"$env:B_RUN`" $n" -WorkingDirectory $env:B_ROOT
   Register-ScheduledTask -TaskPath $env:B_PATH -TaskName $n -Action $a -Trigger $t[$n] -Principal $p -Settings $s `
     -Force | Out-Null }"""
-LIST = "Get-ScheduledTask -TaskPath $env:B_PATH -ErrorAction SilentlyContinue | ForEach-Object { $_.TaskName }"
-UNREGISTER = "Get-ScheduledTask -TaskPath $env:B_PATH -ErrorAction SilentlyContinue | Unregister-ScheduledTask -Confirm:$false"
+LIST = "Get-ScheduledTask -TaskPath $env:B_PATH -ErrorAction SilentlyContinue | ForEach-Object { $_.TaskName }; exit 0"  # none is fine
+UNREGISTER = LIST.replace("ForEach-Object { $_.TaskName }", "Unregister-ScheduledTask -Confirm:$false")
 
 
 def _tasks() -> list:
