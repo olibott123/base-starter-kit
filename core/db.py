@@ -10,8 +10,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "data")  # gitignored; keep the whole folder off cloud sync (it makes conflict copies)
 DB = os.path.join(DATA, f"{NAME}.sqlite")
 SECRETS = os.path.join(ROOT, "secrets.json")  # gitignored; see secrets.example.json
-# Backups should land somewhere synced or off this disk. Change this to your cloud-synced folder.
-BACKUPS = os.path.join(os.path.expanduser("~"), f"{NAME} backups")
+BACKUPS = os.path.join(os.path.expanduser("~"), f"{NAME} backups")  # better: a cloud-synced folder
 KEEP = 14
 
 # Each entry is one migration, run once, in order; PRAGMA user_version counts how many have run. Never edit an
@@ -27,7 +26,6 @@ MIGRATIONS = [
     CREATE INDEX runs_state ON runs (state, started);
     CREATE INDEX notes_open ON notes (state, due_at);
     """,
-    # A section's own table goes here as a new entry, only when it needs one: example in DESIGN.md section 2.
 ]
 
 
@@ -47,9 +45,7 @@ def connect() -> sqlite3.Connection:
 
 def migrate(con: sqlite3.Connection) -> None:
     v = con.execute("PRAGMA user_version").fetchone()[0]
-    if v >= len(MIGRATIONS):
-        return
-    if v:  # there is data to lose: copy it first
+    if 0 < v < len(MIGRATIONS):  # there is data to lose: copy it first
         con.execute("VACUUM INTO ?", (os.path.join(DATA, f"before-migration-{v + 1}.sqlite"),))
     for i in range(v, len(MIGRATIONS)):  # each migration and its version bump land together or not at all
         try:
@@ -80,15 +76,15 @@ def backup() -> str:
     return dest
 
 
-def secret(name: str) -> str:
-    """A secret from secrets.json (gitignored). Never print, log or put in an error what this returns."""
+def secret(name: str, required: bool = True) -> str:
+    """A value from secrets.json (gitignored), "" if unset. Never print, log or put in an error what this returns."""
     try:
         with open(SECRETS, encoding="utf-8") as f:
-            value = json.load(f).get(name)
+            value = json.load(f).get(name) or ""
     except FileNotFoundError:
-        value = None
+        value = ""
     except (OSError, ValueError):
         raise SystemExit("error: secrets.json could not be read (is it valid JSON?)") from None
-    if not value:
-        raise SystemExit(f"error: secret '{name}' is not set: copy secrets.example.json to secrets.json and fill it in")
+    if required and not value:
+        raise SystemExit(f"error: secret '{name}' is not set (say 'set me up' in Claude Code to add it)")
     return value

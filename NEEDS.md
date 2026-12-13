@@ -27,13 +27,13 @@
 ## {{Area 3, e.g. Life admin}} ({{rare but real}})
 | Need | Done looks like | Smallest thing |
 |---|---|---|
-| Reminders that actually reach me | A push before anything timed | `notes` + the phone push (already in the core) |
+| Reminders that actually reach me | A notification before anything timed | `notes` + a notification (already in the core) |
 
 ## Research (any time)
 Real, checked answers (2+ sources), not agreeing with me by default. Answers saved as files in one folder.
 
 ## Phone
-Things that need me arrive as notifications; I can ask from my phone. Smallest thing: ntfy push and the Claude app.
+Things that need me arrive as notifications; I can ask from my phone. Smallest thing: desktop notifications, ntfy for the phone, and the Claude app.
 Not a custom phone app.
 
 ## Outside services in play

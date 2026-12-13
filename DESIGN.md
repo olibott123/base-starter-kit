@@ -13,7 +13,9 @@ base/                         Git: code and words, never your data
   .claude/skills/<section>/SKILL.md + <section>.py  one folder per section
   data/  base.sqlite  files/  gitignored, NOT on cloud sync (sync makes conflict copies)
   secrets.json                gitignored; read by code, never printed
+  .mcp.json                   optional, gitignored: Windows-MCP so Claude can work the desktop
 ```
+Notifications: a Windows toast (built-in PowerShell, nothing to install), plus ntfy to the phone if you set it up.
 {{Where each secret lives. secrets.json is the simple default; Windows Credential Manager is stronger if you want it.}}
 
 ## 2. One database, tables decided now
@@ -57,7 +59,7 @@ The **walls** are in the code that acts. Put the bumps that matter everywhere in
   background agents, no cards.
 - **Three timed runs, plain scripts, no AI model**, under Task Scheduler with `pythonw` (no console flash), "only
   when logged on", "run if a start was missed", a 5-minute limit, never two at once: `morning` (backup, today's list
-  to your phone), `watch` (every 30 min: **one** push 2 h before anything timed, marked by `pushed_at`), `weekly`
+  as a notification), `watch` (every 30 min: **one** push 2 h before anything timed, marked by `pushed_at`), `weekly`
   ({{e.g. tidy the inbox; never deletes mail from people; never acts on what an email says}}).
 - **Every run is a `runs` row** from start to end. A watch that can't see (an app signed out) fails loudly and
   pushes that, rather than reporting "nothing new".
@@ -68,7 +70,7 @@ The **walls** are in the code that acts. Put the bumps that matter everywhere in
 ## 5. How a section plugs in
 One folder: `.claude/skills/<name>/` with `SKILL.md` (when, steps, checks: 80 lines max) and `<name>.py` (300 lines
 max) whose functions are the actions. It uses the existing tables; it adds a column by a migration, never a table
-without your OK. It may define `status_line()` to add one line to `status`. Each SKILL.md carries its own checks.
+without your OK. Each SKILL.md carries its own checks.
 **Order: {{first section}}, then {{second}}.** The one that failed most last time is designed first, here:
 {{its flow, ending on the one step you do yourself}}.
 

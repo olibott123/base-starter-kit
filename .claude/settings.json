@@ -2,6 +2,7 @@
   "permissions": {
     "allow": [
       "Bash(py core/run.py *)",
+      "PowerShell(py core/run.py *)",
       "Bash(git status*)",
       "Bash(git log*)",
       "Bash(git diff*)",

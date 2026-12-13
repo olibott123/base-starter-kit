@@ -1,11 +1,6 @@
-"""The one way work runs (DESIGN.md section 4).
-
-  py core/run.py <section> <action> [args]   run a section's action (a function in .claude/skills/<section>/<section>.py)
-  py core/run.py morning|watch|weekly        a timed run: no AI, 5-minute limit, never two at once
-  py core/run.py status                      what's running, what failed, what waits on the owner, sizes
-  py core/run.py stop                        stop the runs still going, by recorded PID only
-  py core/run.py backup                      dated copy of the database (db.BACKUPS)
-Every run is one `runs` row from start to end.
+"""The one way work runs (DESIGN.md section 4). Every run is one `runs` row from start to end.
+  py core/run.py status | stop | backup | morning | watch | weekly | <section> <action> [args]
+A section's actions are the functions in .claude/skills/<section>/<section>.py.
 """
 import datetime as dt
 import importlib.util
@@ -35,10 +30,6 @@ def section(name: str):
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
-
-
-def sections() -> list:
-    return sorted(os.listdir(SKILLS)) if os.path.isdir(SKILLS) else []
 
 
 def call(sec: str, action: str, args: list) -> object:
@@ -119,8 +110,7 @@ def stop() -> str:
     gone = []
     for r in running(con):
         psutil.Process(r["pid"]).terminate()
-        con.execute("UPDATE runs SET state='killed', ended=?, detail='stopped by the owner' WHERE id=?",
-                    (db.now(), r["id"]))
+        con.execute("UPDATE runs SET state='killed', ended=?, detail='stopped on request' WHERE id=?", (db.now(), r["id"]))
         gone.append(f"{r['section']} {r['action']} (pid {r['pid']})")
     return "stopped: " + ", ".join(gone) if gone else "nothing running"
 
@@ -134,7 +124,7 @@ def sizes() -> list:
     out = [(f, lines(os.path.join(db.ROOT, f)), LIMITS[f]) for f in ("CLAUDE.md", "HARD_LINES.md")]
     core = os.path.join(db.ROOT, "core")
     out.append(("core", sum(lines(os.path.join(core, f)) for f in os.listdir(core) if f.endswith(".py")), LIMITS["core"]))
-    for name in sections():
+    for name in sorted(os.listdir(SKILLS)) if os.path.isdir(SKILLS) else []:
         for f, lim in ((f"{name}.py", "section"), ("SKILL.md", "SKILL.md")):
             p = os.path.join(SKILLS, name, f)
             if os.path.exists(p):
@@ -144,21 +134,15 @@ def sizes() -> list:
 
 def status() -> str:
     con = db.connect()
-    day = (dt.datetime.now() - dt.timedelta(days=1)).isoformat()
     out = ["Running: " + (", ".join(f"{r['section']} {r['action']} since {r['started'][11:16]}"
                                     for r in running(con)) or "nothing")]
     bad = con.execute("SELECT * FROM runs WHERE state IN ('failed','killed') AND started > ? ORDER BY started",
-                      (day,)).fetchall()
+                      ((dt.datetime.now() - dt.timedelta(days=1)).isoformat(),)).fetchall()
     out += [f"Failed {r['started'][5:16]}: {r['section']} {r['action']}: {r['detail']}" for r in bad]
     for n in con.execute("SELECT * FROM notes WHERE state='open' ORDER BY due_at IS NULL, due_at").fetchall():
         out.append(f"Waiting ({n['id']}): {n['text']}" + (f" (due {n['due_at'][:16]})" if n["due_at"] else ""))
     unsure = con.execute("SELECT count(*) FROM sends WHERE state='unsure'").fetchone()[0]
-    if unsure:
-        out.append(f"Unsure sends to check: {unsure}")
-    for name in sections():  # a section may add one line of its own, e.g. "Applications sent this week: 2"
-        mod = section(name)
-        if mod is not None and hasattr(mod, "status_line"):
-            out.append(mod.status_line())
+    out += [f"Unsure sends to check: {unsure}"] if unsure else []
     over = [f"{n} {c}/{lim}" for n, c, lim in sizes() if c > lim]
     out.append("Sizes: " + ("OVER: " + ", ".join(over) if over else "all within limits"))
     return "\n".join(out)
