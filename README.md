@@ -52,12 +52,9 @@ Keep your CV, samples, receipts and private notes under `data/files/`. The entir
 Existing users should keep their data and personal instructions, back up their folder first, update the code and reinstall requirements. The first run upgrades the original database in place and saves a pre-upgrade database copy. Never copy another user's database. The reminders setup is optional and should only be scheduled from the installation you intend to keep.
 
 ## Why it is small
-This began as one person's setup. The first version grew into a hub of hooks, judges, background agents, queues
-and work cards. Its own log counted 195 problems, raised 838 times, and 2,767 attempted fixes; 125 of those problems
-(74% of all the times one came up) were the hub breaking itself rather than anything in its owner's life. So it
-was thrown out and rebuilt from nothing in one evening: first a list of what actually needed doing, then a one-page
-design for the smallest thing that does it, then a tiny core. This kit is that method and that core, with
-everything personal taken out. **[LESSONS.md](LESSONS.md)** has the 15 lessons from that log.
+I built this for myself first, to keep track of my job search, tasks and reminders. This is a small version with
+everything personal taken out, so you can set up your own. I've since kept building mine, and it's now called Lumen.
+**[LESSONS.md](LESSONS.md)** has 15 things I learned along the way.
 
 ## The principles
 - **Keep it small.** Hard size limits (CLAUDE.md 100 lines, hard lines 20, core 300 lines of Python, a section 300).
